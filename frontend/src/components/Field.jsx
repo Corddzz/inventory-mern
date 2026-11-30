@@ -1,13 +1,9 @@
-import React from "react";
-
 const Field = ({ label, children }) => {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-[10px] font-semibold tracking-widest uppercase text-zinc-500">
-        {label}
-      </label>
+    <label className="flex flex-col gap-1.5">
+      <span className="text-xs font-medium text-base-content/70">{label}</span>
       {children}
-    </div>
+    </label>
   );
 };
 
