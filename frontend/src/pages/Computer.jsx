@@ -154,7 +154,7 @@ const Computer = () => {
                   {filteredComputers.length} unit{filteredComputers.length === 1 ? "" : "s"}
                 </p>
               </div>
-              <label className="input input-bordered input-sm flex items-center gap-2 w-full sm:w-64">
+              <label className="input input-sm flex items-center gap-2 w-full sm:w-64">
                 <Search size={14} className="text-base-content/45" aria-hidden="true" />
                 <span className="sr-only">Search computers</span>
                 <input
