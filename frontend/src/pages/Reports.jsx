@@ -1,7 +1,6 @@
-import React, { useState } from "react";
-import { Search, Printer } from "lucide-react";
+import { useState } from "react";
+import { Printer, Search } from "lucide-react";
 
-// ─── Mock Log Data ─────────────────────────────────────────────────────────────
 const mockLogs = [
   {
     id: 100,
@@ -12,7 +11,7 @@ const mockLogs = [
     field: null,
     oldValue: null,
     newValue: null,
-    qtyDelta: +30,
+    qtyDelta: 30,
     by: "System",
   },
   {
@@ -24,7 +23,7 @@ const mockLogs = [
     field: null,
     oldValue: null,
     newValue: null,
-    qtyDelta: +15,
+    qtyDelta: 15,
     by: "System",
   },
   {
@@ -36,7 +35,7 @@ const mockLogs = [
     field: null,
     oldValue: null,
     newValue: null,
-    qtyDelta: +20,
+    qtyDelta: 20,
     by: "System",
   },
   {
@@ -48,7 +47,7 @@ const mockLogs = [
     field: null,
     oldValue: null,
     newValue: null,
-    qtyDelta: +30,
+    qtyDelta: 30,
     by: "System",
   },
   {
@@ -60,7 +59,7 @@ const mockLogs = [
     field: null,
     oldValue: null,
     newValue: null,
-    qtyDelta: +2,
+    qtyDelta: 2,
     by: "System",
   },
   {
@@ -72,7 +71,7 @@ const mockLogs = [
     field: null,
     oldValue: null,
     newValue: null,
-    qtyDelta: +5,
+    qtyDelta: 5,
     by: "System",
   },
   {
@@ -115,84 +114,40 @@ const mockLogs = [
 
 const FILTERS = ["All", "Added", "Edited", "Deleted", "Assigned", "Restored"];
 
-// ─── Stat Card ─────────────────────────────────────────────────────────────────
-const StatCard = ({ label, value, valueColor, sub }) => (
-  <div className="flex-1 bg-zinc-900 border border-zinc-800 rounded-2xl px-6 py-5 flex flex-col gap-2">
-    <span className="text-[10px] tracking-widest uppercase text-zinc-500 font-mono">
-      {label}
-    </span>
-    <span className={`text-4xl font-bold ${valueColor}`}>{value}</span>
-    <span className="text-xs text-zinc-500 font-mono">{sub}</span>
+const actionStyles = {
+  added: { label: "Added", cls: "badge-success badge-soft" },
+  edited: { label: "Edited", cls: "badge-info badge-soft" },
+  deleted: { label: "Deleted", cls: "badge-error badge-soft" },
+  assigned: { label: "Assigned", cls: "badge-secondary badge-soft" },
+  restored: { label: "Restored", cls: "badge-accent badge-soft" },
+  qty_decreased: { label: "Qty decreased", cls: "badge-warning badge-soft" },
+  qty_increased: { label: "Qty increased", cls: "badge-success badge-soft" },
+};
+
+const ActionBadge = ({ action }) => {
+  const config = actionStyles[action] ?? { label: action, cls: "badge-ghost" };
+  return <span className={`badge badge-sm ${config.cls}`}>{config.label}</span>;
+};
+
+const ValuePill = ({ value, variant }) => {
+  if (!value) return <span className="text-base-content/35">—</span>;
+  const cls =
+    variant === "old" ? "badge-error badge-soft" : "badge-success badge-soft";
+  return <span className={`badge badge-sm font-mono ${cls}`}>{value}</span>;
+};
+
+const StatCard = ({ label, value, valueColor = "text-base-content", sub }) => (
+  <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
+    <div className="stat-title">{label}</div>
+    <div className={`stat-value text-2xl ${valueColor}`}>{value}</div>
+    <div className="stat-desc">{sub}</div>
   </div>
 );
 
-// ─── Action Badge ──────────────────────────────────────────────────────────────
-const ActionBadge = ({ action }) => {
-  const map = {
-    added: {
-      label: "+ Added",
-      cls: "bg-green-500/10 text-green-400 border border-green-500/20",
-    },
-    edited: {
-      label: "✎ Edited",
-      cls: "bg-sky-500/10 text-sky-400 border border-sky-500/20",
-    },
-    deleted: {
-      label: "✕ Deleted",
-      cls: "bg-red-500/10 text-red-400 border border-red-500/20",
-    },
-    assigned: {
-      label: "→ Assigned",
-      cls: "bg-violet-500/10 text-violet-400 border border-violet-500/20",
-    },
-    restored: {
-      label: "↺ Restored",
-      cls: "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20",
-    },
-    qty_decreased: {
-      label: "↓ Qty Decreased",
-      cls: "bg-amber-500/10 text-amber-400 border border-amber-500/20",
-    },
-    qty_increased: {
-      label: "↑ Qty Increased",
-      cls: "bg-green-500/10 text-green-400 border border-green-500/20",
-    },
-  };
-  const { label, cls } = map[action] ?? {
-    label: action,
-    cls: "bg-zinc-700 text-zinc-300",
-  };
-  return (
-    <span
-      className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap ${cls}`}
-    >
-      {label}
-    </span>
-  );
-};
-
-// ─── Value Pill ────────────────────────────────────────────────────────────────
-const ValuePill = ({ value, variant }) => {
-  if (!value) return <span className="text-zinc-600 text-sm">—</span>;
-  const cls =
-    variant === "old"
-      ? "bg-red-500/10 text-red-400 border border-red-500/20"
-      : "bg-green-500/10 text-green-400 border border-green-500/20";
-  return (
-    <span
-      className={`text-xs font-mono font-semibold px-2 py-0.5 rounded-md ${cls}`}
-    >
-      {value}
-    </span>
-  );
-};
-
-// ─── Reports Page ──────────────────────────────────────────────────────────────
 const Reports = () => {
   const [activeFilter, setActiveFilter] = useState("All");
   const [search, setSearch] = useState("");
 
-  // Stats derived from mock data
   const totalEntries = mockLogs.length;
   const itemsAdded = mockLogs.filter((l) => l.action === "added").length;
   const itemsEdited = mockLogs.filter((l) => l.action === "edited").length;
@@ -203,218 +158,129 @@ const Reports = () => {
 
   const filtered = mockLogs.filter((log) => {
     const matchesFilter =
-      activeFilter === "All" ||
-      log.action === activeFilter.toLowerCase() ||
-      (activeFilter === "Edited" && log.action === "edited") ||
-      (activeFilter === "Deleted" && log.action === "deleted") ||
-      (activeFilter === "Assigned" && log.action === "assigned") ||
-      (activeFilter === "Restored" && log.action === "restored");
-
+      activeFilter === "All" || log.action === activeFilter.toLowerCase();
+    const q = search.toLowerCase().trim();
     const matchesSearch =
-      log.item.toLowerCase().includes(search.toLowerCase()) ||
-      log.action.toLowerCase().includes(search.toLowerCase());
-
+      !q ||
+      log.item.toLowerCase().includes(q) ||
+      log.action.toLowerCase().includes(q) ||
+      String(log.id).includes(q);
     return matchesFilter && matchesSearch;
   });
 
   return (
-    <div className="flex flex-col h-full bg-zinc-950 text-zinc-100">
-      {/* ── Top Navbar ── */}
-      <div className="bg-zinc-900 border-b border-zinc-800 flex items-center justify-between px-6 py-4">
-        <div>
-          <h1 className="text-base font-bold text-zinc-100">Inventory Logs</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Full audit trail of all inventory changes
-          </p>
+    <div className="space-y-4">
+      <div className="card border border-base-300 bg-base-100">
+        <div className="card-body p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-lg font-bold">Inventory logs</h1>
+            <p className="text-sm text-base-content/60">
+              Audit trail of inventory changes
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm mt-3 sm:mt-0"
+            onClick={() => window.print()}
+          >
+            <Printer size={16} aria-hidden="true" />
+            Print
+          </button>
         </div>
-        <button
-          onClick={() => window.print()}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl transition-colors duration-150 cursor-pointer bg-cyan-500/20 text-cyan-400 font-semibold hover:bg-cyan-500/30"
-        >
-          <Printer size={18} className="shrink-0" />
-          <span className="text-sm whitespace-nowrap">Print</span>
-        </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
-        {/* ── Stat Cards ── */}
-        <div className="flex gap-4">
-          <StatCard
-            label="Total Entries"
-            value={totalEntries}
-            valueColor="text-blue-400"
-            sub="all time"
-          />
-          <StatCard
-            label="Items Added"
-            value={itemsAdded}
-            valueColor="text-green-400"
-            sub="add_item"
-          />
-          <StatCard
-            label="Items Edited"
-            value={itemsEdited}
-            valueColor="text-amber-400"
-            sub="edit_item"
-          />
-          <StatCard
-            label="Items Deleted"
-            value={itemsDeleted}
-            valueColor="text-red-400"
-            sub="delete_item"
-          />
-          <StatCard
-            label="Qty Changes"
-            value={qtyChanges}
-            valueColor="text-zinc-100"
-            sub="assign / restore"
-          />
-        </div>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+        <StatCard label="Total entries" value={totalEntries} valueColor="text-primary" sub="All time" />
+        <StatCard label="Items added" value={itemsAdded} valueColor="text-success" sub="Add actions" />
+        <StatCard label="Items edited" value={itemsEdited} valueColor="text-info" sub="Edit actions" />
+        <StatCard label="Items deleted" value={itemsDeleted} valueColor="text-error" sub="Delete actions" />
+        <StatCard label="Qty changes" value={qtyChanges} valueColor="text-warning" sub="Stock movement" />
+      </div>
 
-        {/* ── Audit Trail Panel ── */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
-          {/* Panel Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-sm font-bold text-zinc-100">
-                Audit Trail
-              </span>
-              <span className="text-xs px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400 font-mono">
-                {filtered.length} entries
-              </span>
-              {/* Filter tabs */}
-              <div className="flex items-center gap-1">
-                {FILTERS.map((f) => (
-                  <button
-                    key={f}
-                    onClick={() => setActiveFilter(f)}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors duration-150
-                      ${
-                        activeFilter === f
-                          ? "bg-blue-600 text-white"
-                          : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
-                      }`}
-                  >
-                    {f}
-                  </button>
-                ))}
+      <section className="card border border-base-300 bg-base-100">
+        <div className="card-body p-4">
+          <div className="flex flex-col gap-3 border-b border-base-300 pb-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2">
+                <h2 className="font-semibold">Audit trail</h2>
+                <span className="badge badge-ghost badge-sm">{filtered.length} entries</span>
               </div>
+              <label className="input input-sm flex items-center gap-2 w-full sm:w-64">
+                <Search size={14} className="text-base-content/45" aria-hidden="true" />
+                <span className="sr-only">Search logs</span>
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="grow"
+                  placeholder="Search logs"
+                  aria-label="Search logs"
+                />
+              </label>
             </div>
-
-            {/* Search */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 w-56">
-              <Search size={14} className="text-zinc-500 shrink-0" />
-              <input
-                type="text"
-                placeholder="Search logs..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="bg-transparent text-sm text-zinc-100 placeholder-zinc-600 outline-none w-full"
-              />
+            <div role="tablist" aria-label="Log filters" className="tabs tabs-box w-fit max-w-full flex-wrap">
+              {FILTERS.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFilter === f}
+                  className={`tab tab-sm ${activeFilter === f ? "tab-active" : ""}`}
+                  onClick={() => setActiveFilter(f)}
+                >
+                  {f}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Table */}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-max border-collapse">
+            <table className="table table-sm">
               <thead>
-                <tr className="border-b border-zinc-800">
-                  {[
-                    "#",
-                    "Timestamp",
-                    "Action",
-                    "Item",
-                    "Field",
-                    "Old Value",
-                    "New Value",
-                    "Qty Δ",
-                    "By",
-                  ].map((h) => (
-                    <th
-                      key={h}
-                      className="px-5 py-3 text-left text-[10px] font-semibold tracking-widest uppercase text-zinc-500"
-                    >
-                      {h}
-                    </th>
-                  ))}
+                <tr>
+                  <th>#</th>
+                  <th>Timestamp</th>
+                  <th>Action</th>
+                  <th>Item</th>
+                  <th>Field</th>
+                  <th>Old value</th>
+                  <th>New value</th>
+                  <th>Qty Δ</th>
+                  <th>By</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={9}
-                      className="px-5 py-10 text-center text-sm text-zinc-600"
-                    >
+                    <td colSpan={9} className="py-10 text-center text-base-content/55">
                       No log entries found.
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((log, idx) => (
-                    <tr
-                      key={log.id}
-                      className={`border-b border-zinc-800/60 transition-colors hover:bg-zinc-800/40
-                        ${idx % 2 !== 0 ? "bg-zinc-800/20" : ""}`}
-                    >
-                      {/* # */}
-                      <td className="px-5 py-3 text-xs text-zinc-500 font-mono">
-                        {log.id}
+                  filtered.map((log) => (
+                    <tr key={log.id} className="hover:bg-base-200/60">
+                      <td className="font-mono text-xs text-base-content/55">{log.id}</td>
+                      <td className="font-mono text-xs text-base-content/70 whitespace-nowrap">{log.timestamp}</td>
+                      <td><ActionBadge action={log.action} /></td>
+                      <td>
+                        <div className="font-medium">{log.item}</div>
+                        <div className="text-xs text-base-content/50">ID #{log.itemId}</div>
                       </td>
-
-                      {/* Timestamp */}
-                      <td className="px-5 py-3 text-xs text-zinc-400 font-mono whitespace-nowrap">
-                        {log.timestamp}
-                      </td>
-
-                      {/* Action */}
-                      <td className="px-5 py-3">
-                        <ActionBadge action={log.action} />
-                      </td>
-
-                      {/* Item */}
-                      <td className="px-5 py-3">
-                        <p className="text-sm font-semibold text-zinc-100 whitespace-nowrap">
-                          {log.item}
-                        </p>
-                        <p className="text-[10px] text-zinc-500 font-mono">
-                          ID #{log.itemId}
-                        </p>
-                      </td>
-
-                      {/* Field */}
-                      <td className="px-5 py-3">
+                      <td>
                         {log.field ? (
-                          <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400 border border-zinc-700">
-                            {log.field}
-                          </span>
+                          <span className="badge badge-ghost badge-sm font-mono">{log.field}</span>
                         ) : (
-                          <span className="text-zinc-600 text-sm">—</span>
+                          <span className="text-base-content/35">—</span>
                         )}
                       </td>
-
-                      {/* Old Value */}
-                      <td className="px-5 py-3">
-                        <ValuePill value={log.oldValue} variant="old" />
-                      </td>
-
-                      {/* New Value */}
-                      <td className="px-5 py-3">
-                        <ValuePill value={log.newValue} variant="new" />
-                      </td>
-
-                      {/* Qty Delta */}
-                      <td className="px-5 py-3">
-                        <span
-                          className={`text-sm font-bold font-mono ${log.qtyDelta > 0 ? "text-green-400" : "text-red-400"}`}
-                        >
+                      <td><ValuePill value={log.oldValue} variant="old" /></td>
+                      <td><ValuePill value={log.newValue} variant="new" /></td>
+                      <td>
+                        <span className={`font-mono font-semibold ${log.qtyDelta > 0 ? "text-success" : "text-error"}`}>
                           {log.qtyDelta > 0 ? `+${log.qtyDelta}` : log.qtyDelta}
                         </span>
                       </td>
-
-                      {/* By */}
-                      <td className="px-5 py-3 text-xs text-zinc-500">
-                        {log.by}
-                      </td>
+                      <td className="text-base-content/60">{log.by}</td>
                     </tr>
                   ))
                 )}
@@ -422,7 +288,7 @@ const Reports = () => {
             </table>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
