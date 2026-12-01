@@ -1,6 +1,44 @@
 import { Outlet } from "react-router";
-import Navbar from "../components/Navbar";
-import Sidebar from "../components/Sidebar";
+import {
+  Package,
+  MonitorPc,
+  House,
+  FileChartLine,
+  Monitor,
+} from "lucide-react";
+
+const sidebarLinks = [
+  {
+    icon: House,
+    label: "Homepage",
+    path: "/home",
+    strokeWidth: 1.5,
+  },
+  {
+    icon: Package,
+    label: "Inventory",
+    path: "/inventory",
+    strokeWidth: 1.5,
+  },
+  {
+    icon: MonitorPc,
+    label: "Computers",
+    path: "/computers",
+    strokeWidth: 1.5,
+  },
+  {
+    icon: Monitor,
+    label: "Laboratories",
+    path: "/laboratories",
+    strokeWidth: 1.5,
+  },
+  {
+    icon: FileChartLine,
+    label: "Reports",
+    path: "/reports",
+    strokeWidth: 1.5,
+  },
+];
 
 const MainLayout = () => {
   return (
@@ -8,15 +46,65 @@ const MainLayout = () => {
       <input
         id="my-drawer-4"
         type="checkbox"
-        className="drawer-toggle"
+        className="drawer-toggle inline"
       />
-      <div className="drawer-content flex min-h-screen flex-col bg-base-200/40">
-        <Navbar />
-        <main className="flex-1 p-4 sm:p-6">
+      <div className="drawer-content">
+        {/* Navbar */}
+        <nav className="navbar w-full bg-base-300">
+          <label
+            htmlFor="my-drawer-4"
+            aria-label="open sidebar"
+            className="btn btn-square btn-ghost drawer-button"
+          >
+            {/* Sidebar toggle icon */}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              strokeWidth="2"
+              fill="none"
+              stroke="currentColor"
+              className="my-1.5 inline-block size-4"
+            >
+              <path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"></path>
+              <path d="M9 4v16"></path>
+              <path d="M14 10l2 2l-2 2"></path>
+            </svg>
+          </label>
+          <div className="px-4">ComLab Inventory Management System</div>
+        </nav>
+        {/* Page content here */}
+        <div className="p-4">
           <Outlet />
-        </main>
+        </div>
       </div>
-      <Sidebar />
+
+      <div className="drawer-side is-drawer-close:overflow-visible">
+        <label
+          htmlFor="my-drawer-4"
+          aria-label="close sidebar"
+          className="drawer-overlay"
+        ></label>
+        <div className="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64">
+          {/* Sidebar content here */}
+          <ul className="menu w-full grow">
+            {sidebarLinks.map(
+              ({ path, label, icon: Icon, className, strokeWidth }) => (
+                <li key={path} className="mb-2">
+                  <button
+                    className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                    data-tip={label}
+                  >
+                    <Icon className={className} strokeWidth={strokeWidth} />
+                    <span className="is-drawer-close:hidden">{label}</span>
+                  </button>
+                </li>
+              ),
+            )}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 };
