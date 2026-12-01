@@ -14,7 +14,7 @@
     "@tailwindcss/vite": "^4.3.4",
     "axios": "^1.13.6",
     "daisyui": "^5.7.50",
-    "lucide-react": "^0.575.0",
+    "lucide-react": "^1.85.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "^8.5.1",
