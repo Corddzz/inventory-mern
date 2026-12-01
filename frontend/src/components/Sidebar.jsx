@@ -12,7 +12,7 @@ import { HomeIcon, ComputerDesktopIcon } from "@heroicons/react/24/outline";
 const Sidebar = () => {
   const navLinks = [
     {
-      path: "/home",
+      path: "/",
       icon: HomeIcon,
       name: "Dashboard",
     },
