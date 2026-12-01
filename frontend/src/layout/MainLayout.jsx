@@ -8,19 +8,14 @@ const MainLayout = () => {
       <input
         id="my-drawer-4"
         type="checkbox"
-        className="drawer-toggle inline"
+        className="drawer-toggle"
       />
-      <div className="drawer-content">
-        {/* Navbar */}
+      <div className="drawer-content flex min-h-screen flex-col bg-base-200/40">
         <Navbar />
-
-        {/* Page content here */}
-        <main className="p-4">
+        <main className="flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
       </div>
-
-      {/* Sidebar */}
       <Sidebar />
     </div>
   );
