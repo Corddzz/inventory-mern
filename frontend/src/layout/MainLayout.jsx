@@ -5,6 +5,7 @@ import {
   House,
   FileChartLine,
   Monitor,
+  MonitorActivity,
 } from "lucide-react";
 
 const sidebarLinks = [
@@ -87,20 +88,35 @@ const MainLayout = () => {
           className="drawer-overlay"
         ></label>
         <div className="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64">
+          <div className="flex h-16 w-full items-center gap-3 border-b border-base-300 px-4 is-drawer-close:justify-center is-drawer-close:px-0">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary">
+              <MonitorActivity size={18} strokeWidth={1.5} aria-hidden="true" />
+            </div>
+            <div className="min-w-0 is-drawer-close:hidden">
+              <p className="truncate text-sm font-bold leading-tight">CLIMS</p>
+              <p className="truncate text-xs text-base-content/55">
+                ICT Inventory
+              </p>
+            </div>
+          </div>
+
           {/* Sidebar content here */}
-          <ul className="menu w-full grow">
+          <ul className="menu w-full grow gap-1 px-2 py-3">
             {sidebarLinks.map(
-              ({ path, label, icon: Icon, className, strokeWidth }) => (
-                <li key={path} className="mb-2">
-                  <button
-                    className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
-                    data-tip={label}
-                  >
-                    <Icon className={className} strokeWidth={strokeWidth} />
-                    <span className="is-drawer-close:hidden">{label}</span>
-                  </button>
-                </li>
-              ),
+              ({ path, label, icon, className, strokeWidth }) => {
+                const Icon = icon;
+                return (
+                  <li key={path} className="mb-2">
+                    <button
+                      className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                      data-tip={label}
+                    >
+                      <Icon className={className} strokeWidth={strokeWidth} />
+                      <span className="is-drawer-close:hidden">{label}</span>
+                    </button>
+                  </li>
+                );
+              },
             )}
           </ul>
         </div>
