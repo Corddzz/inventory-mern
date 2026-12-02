@@ -68,10 +68,13 @@ const Computer = () => {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
 
+  const tableHeaders = ["ID", "Computer", "Location", "Status"];
+
   useEffect(() => {
     const loadComputers = async () => {
       try {
         const data = await fetchComputer();
+        console.table("Fetched computers:", data);
         if (!Array.isArray(data)) {
           throw new Error("The computers API returned an invalid response.");
         }
@@ -86,6 +89,11 @@ const Computer = () => {
 
     loadComputers();
   }, []);
+
+  // Handle selection of a computer from the list
+  const handleSelectedComputer = (computer) => {
+    setSelected((current) => (current?.id === computer.id ? null : computer));
+  };
 
   const filteredComputers = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -249,13 +257,14 @@ const Computer = () => {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="table table-sm">
+              <table className="table table-zebra">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Computer</th>
-                    <th>Room</th>
-                    <th>Status</th>
+                    {tableHeaders.map((header) => (
+                      <th key={header} scope="col">
+                        {header}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -291,20 +300,24 @@ const Computer = () => {
                         <tr
                           key={computer.id}
                           tabIndex={0}
-                          className={`cursor-pointer transition-colors hover:bg-base-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
-                            isSelected ? "bg-base-200" : ""
+                          className={`cursor-pointer transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                            isSelected ? "bg-primary/20" : ""
                           }`}
-                          onClick={() => setSelected(computer)}
+                          aria-selected={isSelected}
+                          onClick={() => handleSelectedComputer(computer)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
                               e.preventDefault();
-                              setSelected(computer);
+                              handleSelectedComputer(computer);
                             }
                           }}
                         >
-                          <td className="font-mono text-xs text-base-content/60">
+                          <th
+                            scope="row"
+                            className="font-mono text-xs font-normal text-base-content/60"
+                          >
                             {computer.id}
-                          </td>
+                          </th>
                           <td>
                             <div className="flex items-center gap-3">
                               <div
