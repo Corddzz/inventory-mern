@@ -1,4 +1,5 @@
 import { Outlet } from "react-router";
+import { NavLink } from "react-router";
 import {
   Package,
   MonitorPc,
@@ -12,7 +13,7 @@ const sidebarLinks = [
   {
     icon: House,
     label: "Homepage",
-    path: "/home",
+    path: "/",
     strokeWidth: 1.5,
   },
   {
@@ -101,24 +102,43 @@ const MainLayout = () => {
           </div>
 
           {/* Sidebar content here */}
-          <ul className="menu w-full grow gap-1 px-2 py-3">
-            {sidebarLinks.map(
-              ({ path, label, icon, className, strokeWidth }) => {
-                const Icon = icon;
-                return (
-                  <li key={path} className="mb-2">
-                    <button
-                      className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
-                      data-tip={label}
-                    >
-                      <Icon className={className} strokeWidth={strokeWidth} />
-                      <span className="is-drawer-close:hidden">{label}</span>
-                    </button>
-                  </li>
-                );
-              },
-            )}
-          </ul>
+          <aside className="h-full w-full">
+            <nav aria-label="Main navigation" className="w-full px-2 py-3">
+              <ul className="menu menu-md w-full gap-1 p-0">
+                {sidebarLinks.map(
+                  ({ path, label, icon, className, strokeWidth }) => {
+                    const Icon = icon;
+
+                    return (
+                      <li key={path}>
+                        <NavLink
+                          to={path}
+                          end={path === "/"}
+                          aria-label={label}
+                          className={({ isActive }) =>
+                            `is-drawer-close:tooltip is-drawer-close:tooltip-right ${
+                              isActive ? "menu-active" : ""
+                            }`
+                          }
+                          data-tip={label}
+                        >
+                          <Icon
+                            className={className}
+                            strokeWidth={strokeWidth}
+                            aria-hidden="true"
+                          />
+
+                          <span className="is-drawer-close:hidden">
+                            {label}
+                          </span>
+                        </NavLink>
+                      </li>
+                    );
+                  },
+                )}
+              </ul>
+            </nav>
+          </aside>
         </div>
       </div>
     </div>
