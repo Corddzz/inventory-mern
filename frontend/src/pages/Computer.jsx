@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  Check,
   Cpu,
   HardDrive,
   MapPin,
@@ -8,6 +9,7 @@ import {
   Plus,
   Search,
   Wrench,
+  X,
 } from "lucide-react";
 import { fetchComputer } from "../api/axios.js";
 
@@ -89,7 +91,15 @@ const Computer = () => {
     const query = search.trim().toLowerCase();
     if (!query) return computers;
     return computers.filter((computer) =>
-      [computer.id, computer.name, computer.room, computer.cpu, computer.ram, computer.storage, computer.statusLabel]
+      [
+        computer.id,
+        computer.name,
+        computer.room,
+        computer.cpu,
+        computer.ram,
+        computer.storage,
+        computer.statusLabel,
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query),
@@ -97,7 +107,9 @@ const Computer = () => {
   }, [computers, search]);
 
   const stats = useMemo(() => {
-    const operational = computers.filter((c) => c.status === "operational").length;
+    const operational = computers.filter(
+      (c) => c.status === "operational",
+    ).length;
     const defective = computers.filter((c) => c.status === "defective").length;
     const rooms = new Set(computers.map((c) => c.room).filter(Boolean)).size;
     return { total: computers.length, operational, defective, rooms };
@@ -118,10 +130,67 @@ const Computer = () => {
               </p>
             </div>
           </div>
-          <button type="button" className="btn btn-primary btn-sm mt-3 sm:mt-0">
+
+          {/* Add Computer Button */}
+          {/* Open the modal using document.getElementById('ID').showModal() method */}
+          <button
+            className="btn bg-primary text-primary-content rounded-lg"
+            onClick={() =>
+              document.getElementById("new_computer_modal").showModal()
+            }
+          >
             <Plus size={16} aria-hidden="true" />
-            Add computer
+            New Computer
           </button>
+          <dialog id="new_computer_modal" className="modal">
+            <div className="modal-box">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="flex size-11 items-center justify-center rounded-box bg-primary/10 text-primary">
+                  <Cpu strokeWidth={1.5} />
+                </div>
+                <h3 className="font-bold text-lg">Add Computer</h3>
+              </div>
+
+              <form method="dialog" className="validator">
+                <fieldset className="fieldset mx-auto flex w-full max-w-sm flex-col gap-2">
+                  <label
+                    className="label self-start font-semibold"
+                    htmlFor="name"
+                  >
+                    Computer Name
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    className="input validator w-full border-2 rounded-lg"
+                    placeholder="e. g. LAB01-PC01"
+                    minLength={3}
+                    maxLength={50}
+                    required
+                  />
+                  <p className="validator-hint">
+                    Enter a computer name between 3 and 50 characters.
+                  </p>
+                </fieldset>
+                <div className="modal-action">
+                  <button
+                    className="btn btn-ghost mr-2 rounded-lg"
+                    formNoValidate
+                  >
+                    <X strokeWidth={1.5} />
+                    Close
+                  </button>
+                  <button
+                    className="btn bg-primary text-primary-content rounded-lg"
+                    type="submit"
+                  >
+                    <Check strokeWidth={1.5} />
+                    Confirm
+                  </button>
+                </div>
+              </form>
+            </div>
+          </dialog>
         </div>
       </div>
 
@@ -132,15 +201,21 @@ const Computer = () => {
         </div>
         <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
           <div className="stat-title">Operational</div>
-          <div className="stat-value text-2xl text-success">{stats.operational}</div>
+          <div className="stat-value text-2xl text-success">
+            {stats.operational}
+          </div>
         </div>
         <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
           <div className="stat-title">Defective</div>
-          <div className="stat-value text-2xl text-error">{stats.defective}</div>
+          <div className="stat-value text-2xl text-error">
+            {stats.defective}
+          </div>
         </div>
         <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
           <div className="stat-title">Rooms</div>
-          <div className="stat-value text-2xl text-base-content/45">{stats.rooms}</div>
+          <div className="stat-value text-2xl text-base-content/45">
+            {stats.rooms}
+          </div>
         </div>
       </div>
 
@@ -151,11 +226,16 @@ const Computer = () => {
               <div>
                 <h2 className="font-semibold">Computer registry</h2>
                 <p className="text-xs text-base-content/55">
-                  {filteredComputers.length} unit{filteredComputers.length === 1 ? "" : "s"}
+                  {filteredComputers.length} unit
+                  {filteredComputers.length === 1 ? "" : "s"}
                 </p>
               </div>
               <label className="input input-sm flex items-center gap-2 w-full sm:w-64">
-                <Search size={14} className="text-base-content/45" aria-hidden="true" />
+                <Search
+                  size={14}
+                  className="text-base-content/45"
+                  aria-hidden="true"
+                />
                 <span className="sr-only">Search computers</span>
                 <input
                   type="text"
@@ -181,7 +261,10 @@ const Computer = () => {
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan={4} className="py-10 text-center text-base-content/55">
+                      <td
+                        colSpan={4}
+                        className="py-10 text-center text-base-content/55"
+                      >
                         Loading computers…
                       </td>
                     </tr>
@@ -193,7 +276,10 @@ const Computer = () => {
                     </tr>
                   ) : filteredComputers.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-10 text-center text-base-content/55">
+                      <td
+                        colSpan={4}
+                        className="py-10 text-center text-base-content/55"
+                      >
                         No computers found.
                       </td>
                     </tr>
@@ -216,7 +302,9 @@ const Computer = () => {
                             }
                           }}
                         >
-                          <td className="font-mono text-xs text-base-content/60">{computer.id}</td>
+                          <td className="font-mono text-xs text-base-content/60">
+                            {computer.id}
+                          </td>
                           <td>
                             <div className="flex items-center gap-3">
                               <div
@@ -233,16 +321,24 @@ const Computer = () => {
                                 )}
                               </div>
                               <div>
-                                <div className="font-medium">{computer.name}</div>
-                                <div className="text-xs text-base-content/55">{computer.cpu}</div>
+                                <div className="font-medium">
+                                  {computer.name}
+                                </div>
+                                <div className="text-xs text-base-content/55">
+                                  {computer.cpu}
+                                </div>
                               </div>
                             </div>
                           </td>
-                          <td className="text-base-content/70">{computer.room}</td>
+                          <td className="text-base-content/70">
+                            {computer.room}
+                          </td>
                           <td>
                             <div
                               className={`badge badge-sm ${
-                                defective ? "badge-error badge-soft" : "badge-success badge-soft"
+                                defective
+                                  ? "badge-error badge-soft"
+                                  : "badge-success badge-soft"
                               }`}
                             >
                               {computer.statusLabel}
@@ -274,7 +370,9 @@ const Computer = () => {
                     {selected.statusLabel}
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-base-content/55">{selected.id}</p>
+                <p className="mt-1 text-xs text-base-content/55">
+                  {selected.id}
+                </p>
                 <p className="mt-1 flex items-center gap-1 text-xs text-base-content/55">
                   <MapPin size={12} aria-hidden="true" />
                   {selected.room}
@@ -290,14 +388,22 @@ const Computer = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 border-b border-base-300 pb-3">
-                  <MemoryStick size={18} className="text-primary" aria-hidden="true" />
+                  <MemoryStick
+                    size={18}
+                    className="text-primary"
+                    aria-hidden="true"
+                  />
                   <div>
                     <p className="text-xs text-base-content/55">Memory</p>
                     <p className="text-sm font-medium">{selected.ram}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <HardDrive size={18} className="text-primary" aria-hidden="true" />
+                  <HardDrive
+                    size={18}
+                    className="text-primary"
+                    aria-hidden="true"
+                  />
                   <div>
                     <p className="text-xs text-base-content/55">Storage</p>
                     <p className="text-sm font-medium">{selected.storage}</p>
