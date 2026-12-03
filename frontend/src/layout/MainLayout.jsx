@@ -92,9 +92,9 @@ const MainLayout = () => {
                 viewBox="0 0 24 24"
               >
                 <g
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                  stroke-width="2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  strokeWidth="2"
                   fill="none"
                   stroke="currentColor"
                 >
@@ -115,9 +115,9 @@ const MainLayout = () => {
                 viewBox="0 0 24 24"
               >
                 <g
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                  stroke-width="2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  strokeWidth="2"
                   fill="none"
                   stroke="currentColor"
                 >
