@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   Cpu,
@@ -13,54 +13,6 @@ import {
 } from "lucide-react";
 import { fetchComputer } from "../api/axios.js";
 
-const normalizeComputer = (computer, index) => {
-  const asText = (value, fallback = "Not specified") => {
-    if (value === null || value === undefined || value === "") return fallback;
-    if (typeof value === "object") return fallback;
-    return String(value);
-  };
-
-  const idValue =
-    computer.computer_id ??
-    computer.id ??
-    computer.pc_id ??
-    computer.asset_tag ??
-    `PC-${String(index + 1).padStart(2, "0")}`;
-
-  const nameValue =
-    computer.computer_name ??
-    computer.name ??
-    computer.hostname ??
-    computer.label ??
-    `Computer ${index + 1}`;
-
-  const statusRaw = String(computer.status ?? computer.condition ?? "Unknown");
-  const status = /defect|broken|repair/i.test(statusRaw)
-    ? "defective"
-    : /good|operational|active|working/i.test(statusRaw)
-      ? "operational"
-      : "unknown";
-
-  return {
-    id: asText(idValue, `PC-${String(index + 1).padStart(2, "0")}`),
-    name: asText(nameValue, `Computer ${index + 1}`),
-    room: asText(
-      computer.room ?? computer.room_name ?? computer.location ?? computer.lab,
-      "Unassigned",
-    ),
-    cpu: asText(computer.cpu ?? computer.processor),
-    ram: asText(computer.ram ?? computer.memory),
-    storage: asText(computer.storage ?? computer.hdd ?? computer.ssd),
-    status,
-    statusLabel:
-      status === "defective"
-        ? "Defective"
-        : status === "operational"
-          ? "Operational"
-          : statusRaw,
-  };
-};
-
 const Computer = () => {
   const [computers, setComputers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -74,11 +26,10 @@ const Computer = () => {
     const loadComputers = async () => {
       try {
         const data = await fetchComputer();
-        console.table("Fetched computers:", data);
-        if (!Array.isArray(data)) {
+        if (!data) {
           throw new Error("The computers API returned an invalid response.");
         }
-        setComputers(data.map(normalizeComputer));
+        setComputers(data);
       } catch (err) {
         console.error("Error fetching computers:", err);
         setError("Could not load computers. Please try again later.");
@@ -92,36 +43,10 @@ const Computer = () => {
 
   // Handle selection of a computer from the list
   const handleSelectedComputer = (computer) => {
-    setSelected((current) => (current?.id === computer.id ? null : computer));
-  };
-
-  const filteredComputers = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return computers;
-    return computers.filter((computer) =>
-      [
-        computer.id,
-        computer.name,
-        computer.room,
-        computer.cpu,
-        computer.ram,
-        computer.storage,
-        computer.statusLabel,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
+    setSelected((current) =>
+      current?.computer_id === computer.computer_id ? null : computer,
     );
-  }, [computers, search]);
-
-  const stats = useMemo(() => {
-    const operational = computers.filter(
-      (c) => c.status === "operational",
-    ).length;
-    const defective = computers.filter((c) => c.status === "defective").length;
-    const rooms = new Set(computers.map((c) => c.room).filter(Boolean)).size;
-    return { total: computers.length, operational, defective, rooms };
-  }, [computers]);
+  };
 
   return (
     <div className="min-h-[calc(100vh-7rem)] space-y-4">
@@ -205,25 +130,19 @@ const Computer = () => {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
           <div className="stat-title">Total computers</div>
-          <div className="stat-value text-2xl">{stats.total}</div>
+          <div className="stat-value text-2xl">{computers.length}</div>
         </div>
         <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
           <div className="stat-title">Operational</div>
-          <div className="stat-value text-2xl text-success">
-            {stats.operational}
-          </div>
+          <div className="stat-value text-2xl text-success">3</div>
         </div>
         <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
           <div className="stat-title">Defective</div>
-          <div className="stat-value text-2xl text-error">
-            {stats.defective}
-          </div>
+          <div className="stat-value text-2xl text-error">1</div>
         </div>
         <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
           <div className="stat-title">Rooms</div>
-          <div className="stat-value text-2xl text-base-content/45">
-            {stats.rooms}
-          </div>
+          <div className="stat-value text-2xl text-base-content/45">2</div>
         </div>
       </div>
 
@@ -234,8 +153,8 @@ const Computer = () => {
               <div>
                 <h2 className="font-semibold">Computer registry</h2>
                 <p className="text-xs text-base-content/55">
-                  {filteredComputers.length} unit
-                  {filteredComputers.length === 1 ? "" : "s"}
+                  {computers.length} unit
+                  {computers.length === 1 ? "" : "s"}
                 </p>
               </div>
               <label className="input input-sm flex items-center gap-2 w-full sm:w-64">
@@ -256,9 +175,9 @@ const Computer = () => {
               </label>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="table table-zebra">
-                <thead>
+            <div className="overflow-x-auto rounded-box border border-base-300">
+              <table className="table table-zebra table-sm md:table-md w-full [&>tbody>tr:nth-child(even)]:bg-base-200/70">
+                <thead className="bg-base-200/60 text-base-content/70">
                   <tr>
                     {tableHeaders.map((header) => (
                       <th key={header} scope="col">
@@ -283,7 +202,7 @@ const Computer = () => {
                         {error}
                       </td>
                     </tr>
-                  ) : filteredComputers.length === 0 ? (
+                  ) : computers.length === 0 ? (
                     <tr>
                       <td
                         colSpan={4}
@@ -293,73 +212,24 @@ const Computer = () => {
                       </td>
                     </tr>
                   ) : (
-                    filteredComputers.map((computer) => {
-                      const defective = computer.status === "defective";
-                      const isSelected = selected?.id === computer.id;
-                      return (
-                        <tr
-                          key={computer.id}
-                          tabIndex={0}
-                          className={`cursor-pointer transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
-                            isSelected ? "bg-primary/20" : ""
-                          }`}
-                          aria-selected={isSelected}
-                          onClick={() => handleSelectedComputer(computer)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              handleSelectedComputer(computer);
-                            }
-                          }}
-                        >
-                          <th
-                            scope="row"
-                            className="font-mono text-xs font-normal text-base-content/60"
-                          >
-                            {computer.id}
-                          </th>
-                          <td>
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`flex size-9 items-center justify-center rounded-box ${
-                                  defective
-                                    ? "bg-error/10 text-error"
-                                    : "bg-success/10 text-success"
-                                }`}
-                              >
-                                {defective ? (
-                                  <Wrench size={16} aria-hidden="true" />
-                                ) : (
-                                  <Monitor size={16} aria-hidden="true" />
-                                )}
-                              </div>
-                              <div>
-                                <div className="font-medium">
-                                  {computer.name}
-                                </div>
-                                <div className="text-xs text-base-content/55">
-                                  {computer.cpu}
-                                </div>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="text-base-content/70">
-                            {computer.room}
-                          </td>
-                          <td>
-                            <div
-                              className={`badge badge-sm ${
-                                defective
-                                  ? "badge-error badge-soft"
-                                  : "badge-success badge-soft"
-                              }`}
-                            >
-                              {computer.statusLabel}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
+                    computers.map((computer) => (
+                      <tr
+                        key={computer.computer_id}
+                        className="cursor-pointer transition-colors duration-150 hover:bg-base-300/80"
+                        onClick={() => handleSelectedComputer(computer)}
+                      >
+                        <td className="whitespace-nowrap">
+                          {computer.computer_id}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          {computer.computer_name}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          {computer?.location}
+                        </td>
+                        <td className="whitespace-nowrap">{computer.status}</td>
+                      </tr>
+                    ))
                   )}
                 </tbody>
               </table>
@@ -372,12 +242,14 @@ const Computer = () => {
             <>
               <div className="border-b border-base-300 p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-bold">{selected.name}</h2>
+                  <h2 className="font-bold">{selected.computer_name}</h2>
                   <div
                     className={`badge badge-sm ${
                       selected.status === "defective"
                         ? "badge-error badge-soft"
-                        : "badge-success badge-soft"
+                        : selected.status === "operational"
+                          ? "badge-success badge-soft"
+                          : "badge-ghost"
                     }`}
                   >
                     {selected.statusLabel}
