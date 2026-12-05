@@ -31,7 +31,9 @@ const Sidebar = () => {
           </div>
           <div className="min-w-0 is-drawer-close:hidden">
             <p className="truncate text-sm font-bold leading-tight">LabTrack</p>
-            <p className="truncate text-xs text-base-content/55">ICT Inventory</p>
+            <p className="truncate text-xs text-base-content/55">
+              ICT Inventory
+            </p>
           </div>
         </div>
 
