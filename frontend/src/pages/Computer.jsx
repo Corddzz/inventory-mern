@@ -1,321 +1,186 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  Cpu,
-  HardDrive,
-  MapPin,
-  MemoryStick,
-  Monitor,
-  Plus,
-  Search,
-  Wrench,
-} from "lucide-react";
-import { fetchComputer } from "../api/axios.js";
-
-const normalizeComputer = (computer, index) => {
-  const asText = (value, fallback = "Not specified") => {
-    if (value === null || value === undefined || value === "") return fallback;
-    if (typeof value === "object") return fallback;
-    return String(value);
-  };
-
-  const idValue =
-    computer.computer_id ??
-    computer.id ??
-    computer.pc_id ??
-    computer.asset_tag ??
-    `PC-${String(index + 1).padStart(2, "0")}`;
-
-  const nameValue =
-    computer.computer_name ??
-    computer.name ??
-    computer.hostname ??
-    computer.label ??
-    `Computer ${index + 1}`;
-
-  const statusRaw = String(computer.status ?? computer.condition ?? "Unknown");
-  const status = /defect|broken|repair/i.test(statusRaw)
-    ? "defective"
-    : /good|operational|active|working/i.test(statusRaw)
-      ? "operational"
-      : "unknown";
-
-  return {
-    id: asText(idValue, `PC-${String(index + 1).padStart(2, "0")}`),
-    name: asText(nameValue, `Computer ${index + 1}`),
-    room: asText(
-      computer.room ?? computer.room_name ?? computer.location ?? computer.lab,
-      "Unassigned",
-    ),
-    cpu: asText(computer.cpu ?? computer.processor),
-    ram: asText(computer.ram ?? computer.memory),
-    storage: asText(computer.storage ?? computer.hdd ?? computer.ssd),
-    status,
-    statusLabel:
-      status === "defective"
-        ? "Defective"
-        : status === "operational"
-          ? "Operational"
-          : statusRaw,
-  };
-};
+import { useEffect, useState } from "react";
+import { Plus, Monitor, SquareArrowUpRightEnter, Cpu } from "lucide-react";
+import { fetchComputers } from "../api/axios";
 
 const Computer = () => {
+  const tableHeaders = [
+    "ID",
+    "COMPUTER NAME",
+    "STATUS",
+    "LOCATION",
+    "CREATED AT",
+  ];
   const [computers, setComputers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState(null);
+  const [selectedComputer, setSelectedComputer] = useState(null);
+
+  const handleSelectedComputer = (computer) => {
+    setSelectedComputer((current) =>
+      current?.computer_id === computer.computer_id ? null : computer,
+    );
+  };
 
   useEffect(() => {
-    const loadComputers = async () => {
+    const fetchComputersData = async () => {
       try {
-        const data = await fetchComputer();
-        if (!Array.isArray(data)) {
-          throw new Error("The computers API returned an invalid response.");
-        }
-        setComputers(data.map(normalizeComputer));
-      } catch (err) {
-        console.error("Error fetching computers:", err);
-        setError("Could not load computers. Please try again later.");
-      } finally {
-        setLoading(false);
+        const data = await fetchComputers();
+        setComputers(data);
+      } catch (error) {
+        console.error("Error fetching computers:", error);
       }
     };
 
-    loadComputers();
+    fetchComputersData();
   }, []);
 
-  const filteredComputers = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return computers;
-    return computers.filter((computer) =>
-      [computer.id, computer.name, computer.room, computer.cpu, computer.ram, computer.storage, computer.statusLabel]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
-    );
-  }, [computers, search]);
-
-  const stats = useMemo(() => {
-    const operational = computers.filter((c) => c.status === "operational").length;
-    const defective = computers.filter((c) => c.status === "defective").length;
-    const rooms = new Set(computers.map((c) => c.room).filter(Boolean)).size;
-    return { total: computers.length, operational, defective, rooms };
-  }, [computers]);
-
   return (
-    <div className="min-h-[calc(100vh-7rem)] space-y-4">
-      <div className="card border border-base-300 bg-base-100">
-        <div className="card-body p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-box bg-primary text-primary-content">
-              <Monitor size={20} aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold">Computers</h1>
-              <p className="text-sm text-base-content/60">
-                Computer units and hardware assignments
-              </p>
+    <div className="p-4">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <div className="bg-primary/20 p-4 rounded-lg text-primary">
+            <Monitor strokeWidth={1.5} size={24} />
+          </div>
+          <div className="flex flex-col">
+            <h1 className="font-bold text-2xl">Computer</h1>
+            <p> Manage and track computer units across rooms.</p>
+          </div>
+        </div>
+
+        {/* Open the modal using document.getElementById('ID').showModal() method */}
+        <button
+          className="btn btn-primary"
+          onClick={() =>
+            document.getElementById("new_computer_modal").showModal()
+          }
+        >
+          <Plus strokeWidth={1.5} />
+          New Computer
+        </button>
+        <dialog id="new_computer_modal" className="modal">
+          <div className="modal-box">
+            <h3 className="font-bold text-lg">Add Computer</h3>
+            <fieldset className="fieldset">
+              <legend className="fieldset-legend">Computer Name</legend>
+              <input
+                type="text"
+                className="input"
+                placeholder="e. g. COMLAB1-PC01"
+              />
+
+              <legend className="fieldset-legend">Status</legend>
+              <select defaultValue="Select Status" className="select">
+                <option disabled={true}>Select Status</option>
+                <option>Unassigned</option>
+                <option>Working</option>
+                <option>Not Working</option>
+                <option>Maintenance</option>
+              </select>
+              <span className="label">default (Unassigned)</span>
+
+              <legend className="fieldset-legend">Location</legend>
+              <input
+                type="text"
+                className="input"
+                placeholder="Computer Lab 1"
+              />
+            </fieldset>
+            <div className="modal-action">
+              <form method="dialog">
+                {/* if there is a button in form, it will close the modal */}
+                <div className="flex items-center justify-end gap-2">
+                  <button className="btn">Close</button>
+                  <button className="btn btn-primary">Save</button>
+                </div>
+              </form>
             </div>
           </div>
-          <button type="button" className="btn btn-primary btn-sm mt-3 sm:mt-0">
-            <Plus size={16} aria-hidden="true" />
-            Add computer
-          </button>
+        </dialog>
+      </div>
+
+      <div className="card w-96 bg-base-100 card-md shadow-md border border-primary/20 mb-4 flex items-center justify-center">
+        <div className="card-body flex-row items-center justify-between gap-4 w-full">
+          <div>
+            <p>Computers in Inventory</p>
+            <h2 className="card-title font-bold text-2xl text-primary">
+              {computers.length}
+            </h2>
+            <p>14 added this month</p>
+          </div>
+          <div className="bg-primary/20 p-4 rounded-lg flex items-center justify-center w-18 h-18 shrink-0">
+            <Monitor className="text-primary" />
+          </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
-          <div className="stat-title">Total computers</div>
-          <div className="stat-value text-2xl">{stats.total}</div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="min-w-0 overflow-x-auto">
+          <table className="table table-zebra">
+            <thead>
+              <tr>
+                {tableHeaders.map((header) => (
+                  <th key={header}>{header}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {computers.map((computer) => (
+                <tr
+                  key={computer.computer_id}
+                  className="hover:bg-base-300 cursor-pointer"
+                  onClick={() => handleSelectedComputer(computer)}
+                >
+                  <td>{computer.computer_id}</td>
+                  <td>{computer.computer_name}</td>
+                  <td>{computer.status}</td>
+                  <td>{computer.location}</td>
+                  <td>{computer.created_at}</td>
+                  <td className="flex items-center justify-end gap-2">
+                    <SquareArrowUpRightEnter strokeWidth={1.5} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
-          <div className="stat-title">Operational</div>
-          <div className="stat-value text-2xl text-success">{stats.operational}</div>
-        </div>
-        <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
-          <div className="stat-title">Defective</div>
-          <div className="stat-value text-2xl text-error">{stats.defective}</div>
-        </div>
-        <div className="stat rounded-box border border-base-300 bg-base-100 px-4 py-3">
-          <div className="stat-title">Rooms</div>
-          <div className="stat-value text-2xl text-base-content/45">{stats.rooms}</div>
-        </div>
-      </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
-        <section className="card border border-base-300 bg-base-100">
-          <div className="card-body p-4">
-            <div className="flex flex-col gap-3 border-b border-base-300 pb-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="font-semibold">Computer registry</h2>
-                <p className="text-xs text-base-content/55">
-                  {filteredComputers.length} unit{filteredComputers.length === 1 ? "" : "s"}
-                </p>
-              </div>
-              <label className="input input-sm flex items-center gap-2 w-full sm:w-64">
-                <Search size={14} className="text-base-content/45" aria-hidden="true" />
-                <span className="sr-only">Search computers</span>
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="grow"
-                  placeholder="Search computers"
-                  aria-label="Search computers"
-                />
-              </label>
-            </div>
+        <aside className="card h-fit rounded-lg border border-primary/20 bg-base-200 p-4">
+          <h4 className="card-title w-full justify-center text-center font-bold text-lg text-primary">
+            Computer Specifications
+          </h4>
+          <div className="card-body">
+            <div className="grid grid-cols-2 gap-4 items-center justify-center">
+              {selectedComputer ? (
+                <>
+                  <div className="col-span-2 flex justify-center items-center gap-2">
+                    <p>Computer Name: </p>
+                    <h1 className="col-span-2 text-center font-bold text-xl text-primary">
+                      {selectedComputer.computer_name}
+                    </h1>
+                  </div>
 
-            <div className="overflow-x-auto">
-              <table className="table table-sm">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Computer</th>
-                    <th>Room</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan={4} className="py-10 text-center text-base-content/55">
-                        Loading computers…
-                      </td>
-                    </tr>
-                  ) : error ? (
-                    <tr>
-                      <td colSpan={4} className="py-10 text-center text-error">
-                        {error}
-                      </td>
-                    </tr>
-                  ) : filteredComputers.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="py-10 text-center text-base-content/55">
-                        No computers found.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredComputers.map((computer) => {
-                      const defective = computer.status === "defective";
-                      const isSelected = selected?.id === computer.id;
-                      return (
-                        <tr
-                          key={computer.id}
-                          tabIndex={0}
-                          className={`cursor-pointer transition-colors hover:bg-base-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
-                            isSelected ? "bg-base-200" : ""
-                          }`}
-                          onClick={() => setSelected(computer)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              setSelected(computer);
-                            }
-                          }}
-                        >
-                          <td className="font-mono text-xs text-base-content/60">{computer.id}</td>
-                          <td>
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`flex size-9 items-center justify-center rounded-box ${
-                                  defective
-                                    ? "bg-error/10 text-error"
-                                    : "bg-success/10 text-success"
-                                }`}
-                              >
-                                {defective ? (
-                                  <Wrench size={16} aria-hidden="true" />
-                                ) : (
-                                  <Monitor size={16} aria-hidden="true" />
-                                )}
-                              </div>
-                              <div>
-                                <div className="font-medium">{computer.name}</div>
-                                <div className="text-xs text-base-content/55">{computer.cpu}</div>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="text-base-content/70">{computer.room}</td>
-                          <td>
-                            <div
-                              className={`badge badge-sm ${
-                                defective ? "badge-error badge-soft" : "badge-success badge-soft"
-                              }`}
-                            >
-                              {computer.statusLabel}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+                  <div className="col-span-2 flex justify-evenly items-center gap-2">
+                    <div className="flex items-center justify-center bg-primary/20 p-2 rounded-lg text-primary">
+                      <Cpu size={24} aria-hidden="true" />
+                    </div>
+                    <p>{selectedComputer.computer_name}</p>
+                  </div>
+
+                  <div className="col-span-2 flex justify-evenly items-center gap-2">
+                    <div className="flex items-center justify-center bg-primary/20 p-2 rounded-lg text-primary">
+                      <Monitor size={24} aria-hidden="true" />
+                    </div>
+                    <p>{selectedComputer.computer_name}</p>
+                  </div>
+
+                  <div></div>
+                </>
+              ) : (
+                <>
+                  <Monitor size={24} aria-hidden="true" />
+                  <p>Select a computer to view its specifications.</p>
+                </>
+              )}
             </div>
           </div>
-        </section>
-
-        <aside className="card h-fit border border-base-300 bg-base-100">
-          {selected ? (
-            <>
-              <div className="border-b border-base-300 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-bold">{selected.name}</h2>
-                  <div
-                    className={`badge badge-sm ${
-                      selected.status === "defective"
-                        ? "badge-error badge-soft"
-                        : "badge-success badge-soft"
-                    }`}
-                  >
-                    {selected.statusLabel}
-                  </div>
-                </div>
-                <p className="mt-1 text-xs text-base-content/55">{selected.id}</p>
-                <p className="mt-1 flex items-center gap-1 text-xs text-base-content/55">
-                  <MapPin size={12} aria-hidden="true" />
-                  {selected.room}
-                </p>
-              </div>
-
-              <div className="card-body p-4">
-                <div className="flex items-center gap-3 border-b border-base-300 pb-3">
-                  <Cpu size={18} className="text-primary" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs text-base-content/55">Processor</p>
-                    <p className="text-sm font-medium">{selected.cpu}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 border-b border-base-300 pb-3">
-                  <MemoryStick size={18} className="text-primary" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs text-base-content/55">Memory</p>
-                    <p className="text-sm font-medium">{selected.ram}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <HardDrive size={18} className="text-primary" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs text-base-content/55">Storage</p>
-                    <p className="text-sm font-medium">{selected.storage}</p>
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="card-body items-center py-10 text-center">
-              <div className="flex size-14 items-center justify-center rounded-full bg-base-200 text-base-content/30">
-                <Monitor size={26} aria-hidden="true" />
-              </div>
-              <h2 className="mt-2 font-semibold">Select a computer</h2>
-              <p className="text-sm text-base-content/55">
-                Choose a unit from the registry to view its details.
-              </p>
-            </div>
-          )}
         </aside>
       </div>
     </div>
