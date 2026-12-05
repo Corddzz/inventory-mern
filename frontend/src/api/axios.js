@@ -114,7 +114,7 @@ export const fetchRoom = async () => {
   }
 };
 
-export const fetchComputer = async () => {
+export const fetchComputers = async () => {
   try {
     const { data } = await axios.get(`${URL}/computers`);
     return data;
