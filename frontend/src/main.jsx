@@ -9,6 +9,7 @@ import Computer from "./pages/Computer";
 import Laboratory from "./pages/Laboratory";
 import LaboratoryClaude from "./pages/LaboratoryClaude";
 import NotFound from "./pages/NotFound";
+import Labs from "./pages/Labs";
 
 // REACT ROUTER (DATA MODE)
 const router = createBrowserRouter([
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       { path: "laboratories", Component: Laboratory },
       { path: "reports", Component: Reports },
       { path: "labtrack", Component: LaboratoryClaude },
+      { path: "labs", Component: Labs },
     ],
   },
   {
