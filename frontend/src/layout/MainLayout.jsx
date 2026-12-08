@@ -5,8 +5,9 @@ import {
   MonitorPc,
   House,
   FileChartLine,
-  Monitor,
+  Building2,
   MonitorActivity,
+  BuildingComplex,
 } from "lucide-react";
 
 const sidebarLinks = [
@@ -29,7 +30,7 @@ const sidebarLinks = [
     strokeWidth: 1.5,
   },
   {
-    icon: Monitor,
+    icon: Building2,
     label: "Laboratories",
     path: "/laboratories",
     strokeWidth: 1.5,
@@ -38,6 +39,12 @@ const sidebarLinks = [
     icon: FileChartLine,
     label: "Reports",
     path: "/reports",
+    strokeWidth: 1.5,
+  },
+  {
+    icon: BuildingComplex,
+    label: "Laboratories",
+    path: "/labs",
     strokeWidth: 1.5,
   },
 ];
