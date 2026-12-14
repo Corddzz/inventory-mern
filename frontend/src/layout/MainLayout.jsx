@@ -1,5 +1,4 @@
-import { Outlet } from "react-router";
-import { NavLink } from "react-router";
+import { Outlet, useNavigate, NavLink } from "react-router";
 import {
   Package,
   MonitorPc,
@@ -9,6 +8,8 @@ import {
   MonitorActivity,
   BuildingComplex,
 } from "lucide-react";
+import { logout } from "../services/authService";
+import { useState } from "react";
 
 const sidebarLinks = [
   {
@@ -50,6 +51,24 @@ const sidebarLinks = [
 ];
 
 const MainLayout = () => {
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  const handleLogout = () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      logout();
+      setLoading(false);
+      setIsAuthenticated(false);
+      navigate("/");
+    } catch (error) {
+      setError(error.message);
+    }
+  };
   return (
     <div className="drawer lg:drawer-open">
       <input
@@ -85,7 +104,6 @@ const MainLayout = () => {
 
           {/* Theme toggle */}
           <div className="ml-auto mr-4 flex items-center gap-2">
-            <span>Light</span>
             <label className="toggle text-base-content">
               <input
                 type="checkbox"
@@ -132,9 +150,17 @@ const MainLayout = () => {
                 </g>
               </svg>
             </label>
-            <span>Dark</span>
+            <button
+              className="btn text-error"
+              disabled={loading}
+              onClick={handleLogout}
+            >
+              {loading ? "Logging out..." : "Logout"}
+            </button>
+            <div>{isAuthenticated && <p>{error.message} </p>}</div>
           </div>
         </nav>
+
         {/* Page content here */}
         <div className="p-4">
           <Outlet />
