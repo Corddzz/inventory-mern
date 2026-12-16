@@ -2,6 +2,14 @@ import axios from "axios";
 
 const URL = import.meta.env.VITE_API_URL || "http://localhost:9000";
 
+export const api = axios.create({
+  baseURL: URL,
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
+});
+
 export const fetchInventory = async () => {
   try {
     const response = await axios.get(`${URL}/inventory`);
@@ -61,16 +69,6 @@ export const fetchRoom = async () => {
     return data;
   } catch (error) {
     console.error("Error fetching rooms:", error);
-    throw error;
-  }
-};
-
-export const fetchComputers = async () => {
-  try {
-    const { data } = await axios.get(`${URL}/computers`);
-    return data;
-  } catch (error) {
-    console.error("Error fetching computers:", error);
     throw error;
   }
 };
