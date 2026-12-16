@@ -63,6 +63,16 @@ export const deleteInventory = async (inventory_id) => {
   }
 };
 
+export const fetchComputers = async () => {
+  try {
+    const { data } = await axios.get(`${URL}/computers`);
+    return data;
+  } catch (error) {
+    console.error("Error fetching computers:", error);
+    throw error;
+  }
+};
+
 export const fetchRoom = async () => {
   try {
     const { data } = await axios.get(`${URL}/rooms`);

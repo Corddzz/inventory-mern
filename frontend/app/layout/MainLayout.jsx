@@ -9,7 +9,12 @@ import {
   BuildingComplex,
 } from "lucide-react";
 import { logout } from "../services/authService";
+import { authMiddleware } from "../middleware/authMiddleware";
 import { useState } from "react";
+
+// Route-level auth guard for this layout and every nested route.
+// Runs in the browser only (the app is built in SPA mode).
+export const clientMiddleware = [authMiddleware];
 
 const sidebarLinks = [
   {

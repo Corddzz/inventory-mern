@@ -1,6 +1,6 @@
-import { Link } from "react-router";
+import { Link, useLoaderData } from "react-router";
 import { Building2, Monitor, Package, FileChartLine } from "lucide-react";
-import { useLoaderData } from "react-router";
+import { userContext } from "../context/authContext";
 
 const quickLinks = [
   {
@@ -32,6 +32,12 @@ const quickLinks = [
     color: "text-warning bg-warning/10",
   },
 ];
+
+export const clientLoader = async ({ context }) => {
+  return {
+    user: context.get(userContext),
+  };
+};
 
 const Dashboard = () => {
   const { user } = useLoaderData();

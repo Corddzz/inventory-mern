@@ -9,8 +9,6 @@ import {
 import { useState } from "react";
 
 const Labs = () => {
-  const [laboratories, setLaboratories] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 12;
   const labCards = [
