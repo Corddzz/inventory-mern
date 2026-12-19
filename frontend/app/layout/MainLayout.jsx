@@ -36,7 +36,7 @@ const sidebarLinks = [
     strokeWidth: 1.5,
   },
   {
-    icon: Building2,
+    icon: BuildingComplex,
     label: "Laboratories",
     path: "/laboratories",
     strokeWidth: 1.5,
@@ -45,12 +45,6 @@ const sidebarLinks = [
     icon: FileChartLine,
     label: "Reports",
     path: "/reports",
-    strokeWidth: 1.5,
-  },
-  {
-    icon: BuildingComplex,
-    label: "Laboratories",
-    path: "/labs",
     strokeWidth: 1.5,
   },
 ];
