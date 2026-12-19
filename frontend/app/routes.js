@@ -4,21 +4,27 @@ export default [
   // Authenticated area: MainLayout renders the navbar/sidebar shell and
   // exports `clientMiddleware` (auth guard) for every child route.
   layout("./layout/MainLayout.jsx", [
-    index("./pages/Dashboard.jsx"),
-    route("inventory", "./pages/Inventory.jsx"),
-    route("computers", "./pages/Computer.jsx"),
-    route("laboratories", "./pages/Laboratory.jsx"),
-    route("reports", "./pages/Reports.jsx"),
-    route("labtrack", "./pages/LaboratoryClaude.jsx"),
-    route("labs", "./pages/Labs.jsx"),
+    index("./routes/Dashboard.jsx"),
+    route("inventory", "./routes/Inventory.jsx"),
+    route("computers", "./routes/Computer.jsx"),
+    route("laboratories", "./routes/Laboratories.jsx"),
+    route("reports", "./routes/Reports.jsx"),
+  ]),
+
+  // Laboratory Details Layout
+  layout("./layout/LaboratoryDetailsLayout.jsx", [
+    route(
+      "laboratories/details/:laboratoryId",
+      "./routes/LaboratoryDetails.jsx",
+    ),
   ]),
 
   // Public area
   layout("./layout/AuthLayout.jsx", [
-    route("auth/login", "./pages/Login.jsx"),
-    route("auth/register", "./pages/Register.jsx"),
+    route("auth/login", "./routes/Login.jsx"),
+    route("auth/register", "./routes/Register.jsx"),
   ]),
 
   // Catch-all
-  route("*", "./pages/NotFound.jsx"),
+  route("*", "./routes/NotFound.jsx"),
 ];
