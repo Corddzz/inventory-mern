@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import inventoryRoutes from "./src/routes/inventoryRoutes.js";
 import authRoutes from "./src/routes/authRoutes.js";
 import computerRoutes from "./src/routes/computerRoutes.js";
+import laboratoryRoutes from "./src/routes/laboratoryRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT;
@@ -24,5 +25,6 @@ app.get("/", (req, res) => {
 app.use("/", inventoryRoutes);
 app.use("/", authRoutes);
 app.use("/", computerRoutes);
+app.use("/", laboratoryRoutes);
 
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
