@@ -9,6 +9,7 @@ export default [
     route("computers", "./routes/Computer.jsx"),
     route("laboratories", "./routes/Laboratories.jsx"),
     route("reports", "./routes/Reports.jsx"),
+    route("mocklab", "./routes/Laboratory.jsx"),
   ]),
 
   // Laboratory Details Layout
