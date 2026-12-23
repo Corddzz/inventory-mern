@@ -1,9 +1,7 @@
-import React from "react";
-import { useParams } from "react-router";
+import { Outlet } from "react-router";
 
 const LaboratoryDetailsLayout = () => {
-  const { laboratoryId } = useParams();
-  return <div>LaboratoryDetailsLayout {laboratoryId}</div>;
+  return <Outlet />;
 };
 
 export default LaboratoryDetailsLayout;
